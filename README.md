@@ -40,3 +40,16 @@ python3 -m app call search-installation-proofs --body '{"terms": "棉麻 外套"
 ```
 
 确认数据的在线传播时，查询 `inspect-wardrobe` 可读取持久化回执。
+
+## 跨柜抽样开单
+
+查「棉麻 外套」时东柜、西柜各有 25 张有效票同样匹配；检索接口的 25 条截断按固定次序只返回同一柜的一批。`open-sampling-round` 按轮号在完整候选集上做分柜均衡抽样：每轮 25 张且两柜都覆盖，确定性的成对循环调度保证连开 200 轮后每张票入选 80..120 次（标准场景恰为 100 次），开单 p95 不超过 5 毫秒。轮号是幂等身份——两席并发提交同一轮号只落一份名单，重试与别名入口都不改票号；晚到的 `withdraw-fire-check` 作废只在 `inspect-sampling-round` 回看原轮时给原票号叠加「作废」标记，名单仍为 25 张、不补位。
+
+```sh
+python3 -m app call open-sampling-round --role operator \
+  --body '{"round_no": 1, "terms": "棉麻 外套", "stage": "flybridge", "on": "2026-12-10"}'
+python3 -m app call inspect-sampling-round --body '{"round_no": 1}'
+python3 -m app call open-sampling-series --role operator --body '{"rounds": 200, "terms": "棉麻 外套", "stage": "flybridge", "on": "2026-12-10"}'
+```
+
+详见 [抽样开单](docs/sampling.md)；验收测试见 `tests/test_sampling_rounds.py`。

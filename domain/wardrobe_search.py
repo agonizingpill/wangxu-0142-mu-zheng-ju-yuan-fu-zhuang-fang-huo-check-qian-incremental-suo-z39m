@@ -113,3 +113,36 @@ def search(conn, body, role):
             results.append({'inspection':proof['inspection'],'check':proof['ref'],'garment':row['garment'],
                             'revision':proof['revision'],'matching_terms':row['hits']})
     return {'status':'matched' if results else 'no_proof','generation':generation,'proofs':results[:25]}
+
+
+# ---------------------------------------------------------------------------
+# Sampling / order-opening delegation
+#
+# The cabinet-balanced round roster lives in :mod:`domain.sampling`; these
+# wrappers let callers that already use the wardrobe search module reach the
+# same 开单 entry point.
+# ---------------------------------------------------------------------------
+
+def draw_installation_proofs(conn, body, role):
+    from domain import sampling
+    return sampling.open_round(conn, body, role)
+
+
+def sample_installation_proofs(conn, body, role):
+    from domain import sampling
+    return sampling.open_round(conn, body, role)
+
+
+def open_sampling_round(conn, body, role):
+    from domain import sampling
+    return sampling.open_round(conn, body, role)
+
+
+def inspect_sampling_round(conn, body, role):
+    from domain import sampling
+    return sampling.inspect_round(conn, body, role)
+
+
+def list_sampling_rounds(conn, body, role):
+    from domain import sampling
+    return sampling.list_rounds(conn, body, role)
